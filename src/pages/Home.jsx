@@ -59,19 +59,19 @@ export default function Home() {
                   ringRadius={15}
                   waveSpeed={0.35}
                   waveAmplitude={0.9}
-                  particleSize={0.9}
+                  particleSize={isMobile ? 1.35 : 1.45}
                   lerpSpeed={0.05}
-                  colors={['#9270FF', '#6366F1', '#55C7FF']}
+                  colors={['#A78BFA', '#9B5CFF', '#38D9FF', '#438BFF', '#F5F3FF']}
                   colorMode="flow"
                   autoAnimate={true}
-                  particleVariance={0.3}
+                  particleVariance={0.32}
                   particleShape="capsule"
                   fieldMode="repel"
-                  fieldStrength={9}
-                  ambient={0.1}
+                  fieldStrength={11}
+                  ambient={0.82}
                   interactive={!isMobile}
                   clickRipple={!isMobile}
-                  opacity={0.68}
+                  opacity={1}
                   maxDevicePixelRatio={2}
                 />
               </Suspense>
@@ -79,12 +79,12 @@ export default function Home() {
           </div>
         )}
 
-        {/* Readability vignette over particle field */}
+        {/* Light edge vignette preserving particle brightness while keeping hero text crisp */}
         <div
           className="pointer-events-none absolute inset-0 z-[1]"
           style={{
             background:
-              'radial-gradient(circle at 28% 45%, rgba(8, 9, 13, 0.78) 0%, rgba(8, 9, 13, 0.45) 55%, rgba(8, 9, 13, 0.85) 100%)',
+              'radial-gradient(circle at 28% 45%, rgba(8, 9, 13, 0.30) 0%, rgba(8, 9, 13, 0.14) 52%, rgba(8, 9, 13, 0.52) 100%)',
           }}
         />
 

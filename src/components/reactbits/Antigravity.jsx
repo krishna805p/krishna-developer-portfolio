@@ -44,6 +44,7 @@ out vec2 vBounds;
 out float vU;
 out float vAlpha;
 out float vSoft;
+out float vHighlight;
 
 const float TAU = 6.28318530718;
 
@@ -151,12 +152,13 @@ void main() {
     bounds = vec2(0.34 * size);
   }
   float soft = 1.0 + max(-z, 0.0) * max(0.0, uDepth - 0.25);
-  vec2 local = aCorner * (bounds + soft * 1.5 / uPixel);
+  vec2 local = aCorner * (bounds + soft * 2.6 / uPixel);
   world += dir * local.x + vec2(-dir.y, dir.x) * local.y;
   gl_Position = vec4(world.x / uSize.x * 2.0 - 1.0, 1.0 - world.y / uSize.y * 2.0, 0.0, 1.0);
   vLocal = local * uPixel;
   vBounds = bounds * uPixel;
   vSoft = soft;
+  vHighlight = clamp(influence + min(lift, 1.0), 0.0, 1.0);
   if (uColorMode < 0.5) {
     vU = angle / TAU + uHue;
   } else if (uColorMode < 1.5) {
@@ -180,6 +182,7 @@ in vec2 vBounds;
 in float vU;
 in float vAlpha;
 in float vSoft;
+in float vHighlight;
 out vec4 fragColor;
 
 void main() {
@@ -199,11 +202,14 @@ void main() {
     vec2 q = vec2(r * 0.5774 - p.x, abs(p.y));
     d = max(dot(q, vec2(0.5, 0.8660254)) - r * 0.5, -q.x - r * 0.5) * 1.2;
   }
-  float alpha = clamp(0.5 - d / vSoft, 0.0, 1.0) * vAlpha * uOpacity;
+  float core = clamp(0.5 - d / vSoft, 0.0, 1.0);
+  float halo = exp(-max(d, 0.0) * 0.42) * (0.28 + 0.24 * vHighlight);
+  float alpha = clamp(core + halo, 0.0, 1.0) * vAlpha * uOpacity;
   if (alpha < 0.002) discard;
   float width = float(textureSize(uPalette, 0).x);
   float x = uColorMode < 0.5 ? fract(vU) : (0.5 + vU * (width - 1.0)) / width;
   vec3 color = texture(uPalette, vec2(x, 0.5)).rgb;
+  color = min(color * (1.12 + 0.36 * vHighlight), vec3(1.0));
   fragColor = vec4(color * alpha, alpha);
 }`;
 
